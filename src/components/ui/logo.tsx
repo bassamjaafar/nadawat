@@ -35,7 +35,7 @@ export function Logo({
         width={INTRINSIC_WIDTH}
         height={INTRINSIC_HEIGHT}
         priority
-        className={cn("h-[4.5rem] w-auto", className)}
+        className={cn("w-auto", className ?? "h-[4.5rem]")}
       />
     );
   }
@@ -43,9 +43,9 @@ export function Logo({
   return (
     <LogoMark
       className={cn(
-        "h-[4.5rem] w-auto",
+        "w-auto",
         tone === "cream" ? "text-cream" : "text-olive",
-        className,
+        className ?? "h-[4.5rem]",
       )}
     />
   );
