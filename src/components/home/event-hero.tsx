@@ -21,8 +21,8 @@ function MetaRow({ label, value }: { label: string; value: string }) {
  * kicker label, the meta row (date/time/location vs. just a publish date),
  * and the actions (watch live / take part vs. watch the recording).
  *
- * `poll` is this event's «سؤال ندوات» card, placed between the summary and
- * the date so it's seen without scrolling, while the title stays dominant.
+ * `poll` is this event's «سؤال ندوات» card, placed directly below the primary
+ * CTA so mobile visitors see the title, description, and action above the fold.
  */
 export function EventHero({ debate, poll }: { debate: DebateDetail; poll?: ReactNode }) {
   const href = `/events/${debate.slug}`;
@@ -31,76 +31,91 @@ export function EventHero({ debate, poll }: { debate: DebateDetail; poll?: React
   const watching = hasWatchLinks(debate);
 
   return (
-    <section aria-labelledby="event-hero-title" className="container-page pt-7 pb-4 sm:pt-10">
-      <p className="text-[0.975rem] leading-[1.6] font-medium uppercase tracking-wide text-clay">
-        {phase === "live" ? "مباشر الآن" : upcoming ? "الندوة القادمة" : "آخر ندوة"}
-      </p>
+    <section aria-labelledby="event-hero-title" className="container-page pt-4 pb-4 md:pt-10">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="text-[0.925rem] leading-[1.6] font-medium uppercase tracking-wide text-clay md:text-[0.975rem]">
+          {phase === "live" ? "مباشر الآن" : upcoming ? "الندوة القادمة" : "آخر ندوة"}
+        </p>
+        {!upcoming && debate.starts_at ? (
+          <>
+            <span aria-hidden="true" className="h-3.5 w-px bg-line-strong" />
+            <p className="text-meta text-muted">
+              نُشرت{" "}
+              <time dateTime={debate.starts_at}>
+                {formatDate(debate.starts_at, debate.timezone)}
+              </time>
+            </p>
+          </>
+        ) : null}
+      </div>
 
-      <div className="mt-6 grid gap-x-12 gap-y-10 xl:grid-cols-[0.9fr_1.1fr]">
+      <div className="mt-3 grid gap-x-12 gap-y-10 md:mt-6 xl:grid-cols-[0.9fr_1.1fr]">
         <div className="flex flex-col">
           <h1
             id="event-hero-title"
-            className="text-display font-semibold text-ink [text-wrap:balance]"
+            className="text-2xl leading-[1.35] font-semibold text-ink [text-wrap:balance] sm:text-3xl sm:leading-[1.3] md:text-display md:leading-[1.26]"
           >
             {debate.title_ar}
           </h1>
 
           {debate.summary_ar ? (
-            <p className="mt-5 max-w-[40rem] text-body-lg leading-9 text-muted">
+            <p className="mt-3.5 max-w-[40rem] text-body leading-8 text-muted md:mt-5 md:text-body-lg md:leading-9">
               {debate.summary_ar}
             </p>
           ) : null}
 
-          {poll ? <div className="mt-7 max-w-[40rem]">{poll}</div> : null}
-
-          <dl className="mt-8 max-w-md divide-y divide-line border-y border-line">
-            {upcoming && debate.starts_at ? (
-              <>
-                <MetaRow
-                  label="التاريخ"
-                  value={formatDate(debate.starts_at, debate.timezone)}
-                />
-                <MetaRow
-                  label="الوقت"
-                  value={`${formatTime(debate.starts_at, debate.timezone)} بتوقيت دمشق`}
-                />
-              </>
-            ) : debate.starts_at ? (
-              <MetaRow
-                label="نُشرت"
-                value={formatDate(debate.starts_at, debate.timezone)}
-              />
-            ) : null}
-            {upcoming && debate.location_ar ? (
-              <MetaRow label="المكان" value={debate.location_ar} />
-            ) : null}
-          </dl>
-
           {upcoming ? (
             <>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
                 <WatchButtons debate={debate} />
                 {debate.registration_open ? (
                   <ButtonLink
                     href={`${href}#participate`}
                     variant={watching ? "outline" : "primary"}
+                    className="w-full md:w-auto"
                   >
                     المشاركة في الحوار
                   </ButtonLink>
                 ) : null}
                 {!watching && !debate.registration_open ? (
-                  <ButtonLink href={href}>تفاصيل الندوة</ButtonLink>
+                  <ButtonLink href={href} className="w-full md:w-auto">
+                    تفاصيل الندوة
+                  </ButtonLink>
                 ) : null}
               </div>
-              <p className="mt-4 text-[0.9rem] leading-7 text-muted">
+              <p className="mt-3 text-[0.9rem] leading-7 text-muted md:mt-4">
                 المشاهدة مفتوحة للجميع ولا تحتاج إلى تسجيل.
               </p>
             </>
           ) : (
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href={href}>{pastEventCtaLabel(debate)}</ButtonLink>
+            <div className="mt-5 flex flex-wrap gap-3 md:mt-7">
+              <ButtonLink href={href} className="w-full md:w-auto">
+                {pastEventCtaLabel(debate)}
+              </ButtonLink>
             </div>
           )}
+
+          {poll ? <div className="mt-6 max-w-[40rem] md:mt-7">{poll}</div> : null}
+
+          {upcoming && (debate.starts_at || debate.location_ar) ? (
+            <dl className="mt-7 max-w-md divide-y divide-line border-y border-line md:mt-8">
+              {debate.starts_at ? (
+                <>
+                  <MetaRow
+                    label="التاريخ"
+                    value={formatDate(debate.starts_at, debate.timezone)}
+                  />
+                  <MetaRow
+                    label="الوقت"
+                    value={`${formatTime(debate.starts_at, debate.timezone)} بتوقيت دمشق`}
+                  />
+                </>
+              ) : null}
+              {debate.location_ar ? (
+                <MetaRow label="المكان" value={debate.location_ar} />
+              ) : null}
+            </dl>
+          ) : null}
         </div>
 
         <div className="max-w-xl xl:max-w-none xl:ps-8 xl:border-s xl:border-line">
