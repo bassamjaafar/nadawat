@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Noto_Kufi_Arabic, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { FirstVisitIntro } from "@/components/layout/first-visit-intro";
@@ -65,6 +66,7 @@ export default function RootLayout({
         </a>
         {children}
         <FirstVisitIntro />
+        <Analytics />
       </body>
     </html>
   );
